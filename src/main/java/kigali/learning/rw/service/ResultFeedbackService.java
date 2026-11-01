@@ -27,7 +27,6 @@ public class ResultFeedbackService {
         this.quizAttemptRepository = quizAttemptRepository;
     }
 
-    // E1
     @Transactional
     public String saveResultFeedback(UUID quizAttemptId, ResultFeedback resultFeedback) {
         Optional<QuizAttempt> existingQuizAttempt = quizAttemptRepository.findById(quizAttemptId);
@@ -55,12 +54,10 @@ public class ResultFeedbackService {
         return "Result feedback saved successfully";
     }
 
-    // E2
     public List<ResultFeedback> getResultFeedbacksOfLearner(String learnerNumber) {
         return resultFeedbackRepository.findResultFeedbacksOfLearner(learnerNumber);
     }
 
-    // E3
     public String deleteResultFeedback(UUID id) {
         Optional<ResultFeedback> existingResultFeedback = resultFeedbackRepository.findById(id);
         if (existingResultFeedback.isEmpty()) {
@@ -71,7 +68,6 @@ public class ResultFeedbackService {
         return "Result feedback deleted successfully";
     }
 
-    // Returns a message when the data is not acceptable, or null when it is fine.
     private String validate(ResultFeedback resultFeedback) {
         if (resultFeedback.getQuestionArea() == null || resultFeedback.getQuestionArea().isBlank()) {
             return "Result feedback question area is required";

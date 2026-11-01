@@ -44,8 +44,8 @@ public class QuizAttemptService {
         if (problem != null) {
             return problem;
         }
-
-        // D1: a quiz attempt cannot be created for a day that has already passed
+              //i applied D1(past date rule) where the attempt date idashobora kuba uyumunsi it will reposnd 400
+              //ariko bisobanuyeko today itself is allowed 
         if (quizAttempt.getAttemptDate().isBefore(LocalDate.now())) {
             return "Quiz attempt date cannot be in the past";
         }
@@ -66,8 +66,7 @@ public class QuizAttemptService {
         if (requestedInstructor.isEmpty()) {
             return "The instructor with that id does not exist";
         }
-
-        // D1: the instructor may have only one attempt per date, unless the other one is ABANDONED
+              //i applied D1(instructor conflict) bivuzeko that the same instructor ntago ashobora gukora grading kuri quiz attempt ebyiri zifite atempt date imwe
         if (quizAttemptRepository.existsByInstructorAndAttemptDateAndStatusNot(
                 requestedInstructor.get(), quizAttempt.getAttemptDate(), AttemptStatus.ABANDONED)) {
             return "Instructor already grades an attempt on that date";
@@ -117,7 +116,6 @@ public class QuizAttemptService {
             return "The quiz attempt with that id does not exist";
         }
 
-        // E3: a quiz attempt that has result feedbacks cannot be deleted
         if (resultFeedbackRepository.existsByQuizAttempt(existingQuizAttempt.get())) {
             return "That quiz attempt has result feedbacks, delete them first";
         }
@@ -126,8 +124,6 @@ public class QuizAttemptService {
         return "Quiz attempt deleted successfully";
     }
 
-    // Returns a message when the data is not acceptable, or null when it is fine.
-    // The 'date not in the past' rule is checked in saveQuizAttempt (D1), not here.
     private String validate(QuizAttempt quizAttempt) {
         if (quizAttempt.getAttemptDate() == null) {
             return "Quiz attempt date is required";
@@ -141,17 +137,14 @@ public class QuizAttemptService {
         return null;
     }
 
-    // B2
     public List<QuizAttempt> getQuizAttemptsByStatus(AttemptStatus status) {
         return quizAttemptRepository.findByStatusOrderByAttemptDateAsc(status);
     }
 
-    // B3
     public List<QuizAttempt> getQuizAttemptsBetween(LocalDate start, LocalDate end) {
         return quizAttemptRepository.findByAttemptDateBetweenOrderByAttemptDateAsc(start, end);
     }
 
-    // D2: status flow  STARTED -> SUBMITTED or ABANDONED, SUBMITTED -> GRADED or ABANDONED
     public String updateQuizAttemptStatus(UUID id, AttemptStatus newStatus) {
         Optional<QuizAttempt> existingQuizAttempt = quizAttemptRepository.findById(id);
         if (existingQuizAttempt.isEmpty()) {
@@ -160,7 +153,9 @@ public class QuizAttemptService {
 
         QuizAttempt quizAttempt = existingQuizAttempt.get();
         AttemptStatus currentStatus = quizAttempt.getStatus();
-
+        //iyi ni business rule for D2(the allowed status move),iri kudefinig the flow of status change, 
+        // for example if the current status is STARTED, it can only move to SUBMITTED or ABANDONED, 
+        // and if the current status is SUBMITTED, it can only move to GRADED or ABANDONED uko niko flow igomba kuba imeze
         boolean allowed = false;
         if (currentStatus == AttemptStatus.STARTED) {
             allowed = newStatus == AttemptStatus.SUBMITTED || newStatus == AttemptStatus.ABANDONED;
@@ -177,13 +172,10 @@ public class QuizAttemptService {
         return "Quiz attempt status updated successfully";
     }
 
-    // F1
     public List<Object[]> getQuizAttemptCountsByStatus() {
         return quizAttemptRepository.countQuizAttemptsByStatus();
     }
 
-    // F2: the instructor is absent, so every attempt of that day becomes ABANDONED,
-    // except the ones that are already GRADED. @Transactional is required for UPDATE queries.
     @Transactional
     public String cancelDayOfInstructor(UUID instructorId, LocalDate date) {
         if (instructorRepository.findById(instructorId).isEmpty()) {
@@ -195,7 +187,6 @@ public class QuizAttemptService {
         return cancelled + " quiz attempts cancelled";
     }
 
-    // Bonus: quiz attempts page by page
     public Page<QuizAttempt> getQuizAttemptsPage(Pageable pageable) {
         return quizAttemptRepository.findAll(pageable);
     }

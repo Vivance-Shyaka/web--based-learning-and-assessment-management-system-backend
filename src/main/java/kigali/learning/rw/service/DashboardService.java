@@ -39,7 +39,7 @@ public class DashboardService {
         Map<String, Long> summary = new LinkedHashMap<>();
         summary.put("learners", learnerRepository.count());
         summary.put("instructors", instructorRepository.count());
-        summary.put("freeCourses", (long) courseRepository.findFreeCourses().size());   // reuses C2
+        summary.put("freeCourses", (long) courseRepository.findFreeCourses().size());
         summary.put("attemptsToday", quizAttemptRepository.countByAttemptDate(LocalDate.now()));
         summary.put("started", quizAttemptRepository.countByStatus(AttemptStatus.STARTED));
         summary.put("feedbacks", resultFeedbackRepository.count());

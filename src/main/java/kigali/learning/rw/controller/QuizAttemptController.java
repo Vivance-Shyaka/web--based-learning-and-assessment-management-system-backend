@@ -88,13 +88,11 @@ public class QuizAttemptController {
         return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
     }
 
-    // B2
     @GetMapping("/by-status")
     public ResponseEntity<List<QuizAttempt>> getQuizAttemptsByStatus(@RequestParam AttemptStatus status) {
         return new ResponseEntity<>(quizAttemptService.getQuizAttemptsByStatus(status), HttpStatus.OK);
     }
 
-    // B3
     @GetMapping("/between")
     public ResponseEntity<List<QuizAttempt>> getQuizAttemptsBetween(
             @RequestParam String start, @RequestParam String end) {
@@ -103,7 +101,6 @@ public class QuizAttemptController {
         return new ResponseEntity<>(quizAttemptService.getQuizAttemptsBetween(startDate, endDate), HttpStatus.OK);
     }
 
-    // D2
     @PatchMapping("/{id}/status")
     public ResponseEntity<String> updateQuizAttemptStatus(
             @PathVariable UUID id, @RequestParam AttemptStatus status) {
@@ -117,13 +114,11 @@ public class QuizAttemptController {
         return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
     }
 
-    // F1
     @GetMapping("/stats/by-status")
     public ResponseEntity<List<Object[]>> getQuizAttemptCountsByStatus() {
         return new ResponseEntity<>(quizAttemptService.getQuizAttemptCountsByStatus(), HttpStatus.OK);
     }
 
-    // F2
     @PatchMapping("/cancel-day")
     public ResponseEntity<String> cancelDayOfInstructor(
             @RequestParam UUID instructorId, @RequestParam String date) {
@@ -135,7 +130,6 @@ public class QuizAttemptController {
         return new ResponseEntity<>(message, HttpStatus.OK);
     }
 
-   
     @GetMapping("/page")
     public ResponseEntity<?> getQuizAttemptsPage(
             @RequestParam int page, @RequestParam int size, @RequestParam String sort) {
@@ -143,7 +137,6 @@ public class QuizAttemptController {
             return new ResponseEntity<>("Page must be 0 or more and size must be at least 1",
                     HttpStatus.BAD_REQUEST);
         }
-
 
         String[] sortParts = sort.split(",");
         Sort.Direction direction = Sort.Direction.ASC;
